@@ -121,7 +121,7 @@ class GoogleAnalyticsStream(Stream):
 
     @staticmethod
     def _generate_report_definition(report_def_raw):
-        report_definition = {"metrics": [], "dimensions": [], "metricFilter": None, "property": None}
+        report_definition = {"metrics": [], "dimensions": [], "metricFilter": None, "dimensionFilter": None, "property": None}
 
         for dimension in report_def_raw["dimensions"]:
             report_definition["dimensions"].append({"name": dimension})
@@ -131,6 +131,9 @@ class GoogleAnalyticsStream(Stream):
 
         if "metricFilter" in report_def_raw:
             report_definition["metricFilter"] = convert_dict_to_snake(report_def_raw["metricFilter"])
+
+        if "dimensionFilter" in report_def_raw:
+            report_definition["dimensionFilter"] = convert_dict_to_snake(report_def_raw["dimensionFilter"])
 
         if "property" in report_def_raw:
             report_definition["property"] = report_def_raw["property"]
@@ -334,6 +337,7 @@ class GoogleAnalyticsStream(Stream):
             date_ranges=[DateRange(start_date=window_start, end_date=window_end)],
             limit=self.page_size,
             metric_filter=report_definition["metricFilter"],
+            dimension_filter=report_definition["dimensionFilter"],
             offset=(pageToken or 0) * self.page_size,
         )
 
